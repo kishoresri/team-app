@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Directory</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #ef4444;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+
+    /* ── Layout ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap { position: relative; flex: 1; min-width: 200px; }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      padding: 0.625rem 0.75rem 0.625rem 2.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.625rem 1.125rem;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--bg); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+    .btn-danger:hover:not(:disabled) { background: #fef2f2; }
+
+    .btn-edit {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+    .btn-edit:hover:not(:disabled) { background: #ede9fe; }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: box-shadow 0.15s;
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+
+    .card-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.125rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-name { font-size: 1rem; font-weight: 600; }
+    .card-role { font-size: 0.875rem; color: var(--muted); }
+
+    .card-dept {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .card-email { font-size: 0.8125rem; color: var(--muted); word-break: break-all; }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .pagination-info { font-size: 0.875rem; color: var(--muted); }
+    .pagination-buttons { display: flex; gap: 0.5rem; }
+
+    /* ── State message ── */
+    .state-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 440px;
+      padding: 2rem;
+      transform: translateY(8px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal h2 { font-size: 1.125rem; font-weight: 700; margin-bottom: 1.25rem; }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+    }
+    .form-group input.invalid { border-color: var(--danger); }
+
+    .form-error { font-size: 0.8125rem; color: var(--danger); margin-top: 0.25rem; min-height: 1rem; }
+
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #1f2937;
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </svg>
+  <h1>Team Directory</h1>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="search" id="searchInput" placeholder="Search by name or department…" autocomplete="off" aria-label="Search members" />
+    </div>
+    <button class="btn btn-primary" id="addBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Member
+    </button>
+  </div>
+
+  <div class="grid" id="grid" role="list"></div>
+
+  <div class="pagination" id="pagination">
+    <span class="pagination-info" id="pageInfo" aria-live="polite"></span>
+    <div class="pagination-buttons">
+      <button class="btn btn-outline" id="prevBtn">← Previous</button>
+      <button class="btn btn-outline" id="nextBtn">Next →</button>
+    </div>
+  </div>
+</main>
+
+<!-- Add Member Modal -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 id="modalTitle">Add Team Member</h2>
+    <form id="addForm" novalidate>
+      <div class="form-group">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name" name="name" placeholder="Jane Smith" autocomplete="off" />
+        <div class="form-error" id="err-name" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label for="f-role">Role</label>
+        <input type="text" id="f-role" name="role" placeholder="Software Engineer" autocomplete="off" />
+        <div class="form-error" id="err-role" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label for="f-email">Email</label>
+        <input type="email" id="f-email" name="email" placeholder="jane@example.com" autocomplete="off" />
+        <div class="form-error" id="err-email" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label for="f-dept">Department</label>
+        <input type="text" id="f-dept" name="department" placeholder="Engineering" autocomplete="off" />
+        <div class="form-error" id="err-dept" role="alert"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Add Member</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Member Modal -->
+<div class="modal-overlay" id="editModalOverlay" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+  <div class="modal">
+    <h2 id="editModalTitle">Edit Team Member</h2>
+    <form id="editForm" novalidate>
+      <div class="form-group">
+        <label for="e-name">Name</label>
+        <input type="text" id="e-name" name="name" autocomplete="off" />
+        <div class="form-error" id="err-e-name" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label for="e-role">Role</label>
+        <input type="text" id="e-role" name="role" autocomplete="off" />
+        <div class="form-error" id="err-e-role" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label for="e-email">Email</label>
+        <input type="email" id="e-email" name="email" autocomplete="off" />
+        <div class="form-error" id="err-e-email" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label for="e-dept">Department</label>
+        <input type="text" id="e-dept" name="department" autocomplete="off" />
+        <div class="form-error" id="err-e-dept" role="alert"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="editCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="editSubmitBtn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" aria-live="assertive"></div>
+
+<script>
+  const API   = 'http://localhost:8000';
+  const LIMIT = 9;
+  const AVATAR_COLORS = ['#4f46e5','#0891b2','#059669','#d97706','#db2777','#7c3aed'];
+
+  let state = { query: '', offset: 0, total: 0 };
+  let debounceTimer = null;
+
+  // ── DOM refs ────────────────────────────────────────────────────────────────
+  const grid         = document.getElementById('grid');
+  const searchInput  = document.getElementById('searchInput');
+  const prevBtn      = document.getElementById('prevBtn');
+  const nextBtn      = document.getElementById('nextBtn');
+  const pageInfo     = document.getElementById('pageInfo');
+  const addBtn       = document.getElementById('addBtn');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const cancelBtn    = document.getElementById('cancelBtn');
+  const addForm      = document.getElementById('addForm');
+  const submitBtn    = document.getElementById('submitBtn');
+  const toastEl      = document.getElementById('toast');
+
+  // ── Data loading ────────────────────────────────────────────────────────────
+  async function loadMembers() {
+    const { query, offset } = state;
+    const base = query
+      ? `${API}/members/search?q=${encodeURIComponent(query)}`
+      : `${API}/team?`;
+    const url = `${base}&limit=${LIMIT}&offset=${offset}`;
+
+    grid.innerHTML = '<p class="state-msg">Loading…</p>';
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.total = data.total_count;
+      renderGrid(data.members);
+      renderPagination();
+    } catch {
+      grid.innerHTML = '<p class="state-msg">Could not load members. Is the API running at localhost:8000?</p>';
+    }
+  }
+
+  // ── Rendering ───────────────────────────────────────────────────────────────
+  function initials(name) {
+    return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function avatarColor(id) {
+    return AVATAR_COLORS[id % AVATAR_COLORS.length];
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderGrid(members) {
+    if (!members.length) {
+      grid.innerHTML = '<p class="state-msg">No members found.</p>';
+      return;
+    }
+
+    grid.innerHTML = members.map(m => `
+      <article class="card" role="listitem">
+        <div class="card-avatar" style="background:${avatarColor(m.id)}">${initials(m.name)}</div>
+        <div class="card-name">${esc(m.name)}</div>
+        <div class="card-role">${esc(m.role)}</div>
+        <div class="card-dept">${esc(m.department)}</div>
+        <div class="card-email">${esc(m.email)}</div>
+        <div class="card-footer">
+          <button class="btn btn-edit"
+            data-id="${m.id}"
+            data-name="${esc(m.name)}"
+            data-role="${esc(m.role)}"
+            data-email="${esc(m.email)}"
+            data-dept="${esc(m.department)}">Edit</button>
+          <button class="btn btn-danger" data-id="${m.id}" data-name="${esc(m.name)}">Delete</button>
+        </div>
+      </article>
+    `).join('');
+
+    grid.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.addEventListener('click', () => openEditModal({
+        id:         btn.dataset.id,
+        name:       btn.dataset.name,
+        role:       btn.dataset.role,
+        email:      btn.dataset.email,
+        department: btn.dataset.dept,
+      }));
+    });
+
+    grid.querySelectorAll('.btn-danger').forEach(btn => {
+      btn.addEventListener('click', () => deleteMember(btn.dataset.id, btn.dataset.name));
+    });
+  }
+
+  function renderPagination() {
+    const { offset, total } = state;
+    const start = total === 0 ? 0 : offset + 1;
+    const end   = Math.min(offset + LIMIT, total);
+    pageInfo.textContent  = total ? `Showing ${start}–${end} of ${total}` : 'No results';
+    prevBtn.disabled      = offset === 0;
+    nextBtn.disabled      = offset + LIMIT >= total;
+  }
+
+  // ── Search ──────────────────────────────────────────────────────────────────
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      state.query  = searchInput.value.trim();
+      state.offset = 0;
+      loadMembers();
+    }, 300);
+  });
+
+  // ── Pagination ──────────────────────────────────────────────────────────────
+  prevBtn.addEventListener('click', () => {
+    state.offset = Math.max(0, state.offset - LIMIT);
+    loadMembers();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    state.offset += LIMIT;
+    loadMembers();
+  });
+
+  // ── Modal ───────────────────────────────────────────────────────────────────
+  function openModal() {
+    addForm.reset();
+    clearFormErrors();
+    modalOverlay.classList.add('open');
+    document.getElementById('f-name').focus();
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('open');
+  }
+
+  addBtn.addEventListener('click', openModal);
+  cancelBtn.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (editModalOverlay.classList.contains('open')) closeEditModal();
+    else closeModal();
+  });
+
+  function clearFormErrors() {
+    ['name', 'role', 'email', 'dept'].forEach(f => {
+      const errEl = document.getElementById(`err-${f}`);
+      const inputEl = document.getElementById(f === 'dept' ? 'f-dept' : `f-${f}`);
+      errEl.textContent = '';
+      inputEl.classList.remove('invalid');
+    });
+  }
+
+  function setError(field, msg) {
+    const inputId = field === 'dept' ? 'f-dept' : `f-${field}`;
+    document.getElementById(`err-${field}`).textContent = msg;
+    document.getElementById(inputId).classList.add('invalid');
+  }
+
+  addForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearFormErrors();
+
+    const payload = {
+      name:       addForm.querySelector('#f-name').value.trim(),
+      role:       addForm.querySelector('#f-role').value.trim(),
+      email:      addForm.querySelector('#f-email').value.trim(),
+      department: addForm.querySelector('#f-dept').value.trim(),
+    };
+
+    let valid = true;
+    if (!payload.name)       { setError('name',  'Name is required.');        valid = false; }
+    if (!payload.role)       { setError('role',  'Role is required.');        valid = false; }
+    if (!payload.email)      { setError('email', 'Email is required.');       valid = false; }
+    if (!payload.department) { setError('dept',  'Department is required.');  valid = false; }
+    if (!valid) return;
+
+    submitBtn.disabled     = true;
+    submitBtn.textContent  = 'Adding…';
+
+    try {
+      const res = await fetch(`${API}/team`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+
+      if (res.status === 409) {
+        setError('email', 'That email is already registered.');
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      closeModal();
+      state.query       = '';
+      state.offset      = 0;
+      searchInput.value = '';
+      await loadMembers();
+      showToast(`${payload.name} added.`);
+    } catch {
+      showToast('Failed to add member.', true);
+    } finally {
+      submitBtn.disabled    = false;
+      submitBtn.textContent = 'Add Member';
+    }
+  });
+
+  // ── Edit modal ──────────────────────────────────────────────────────────────
+  const editModalOverlay = document.getElementById('editModalOverlay');
+  const editCancelBtn    = document.getElementById('editCancelBtn');
+  const editForm         = document.getElementById('editForm');
+  const editSubmitBtn    = document.getElementById('editSubmitBtn');
+  let editingId = null;
+
+  function openEditModal(member) {
+    editingId = member.id;
+    document.getElementById('e-name').value  = member.name;
+    document.getElementById('e-role').value  = member.role;
+    document.getElementById('e-email').value = member.email;
+    document.getElementById('e-dept').value  = member.department;
+    clearEditErrors();
+    editModalOverlay.classList.add('open');
+    document.getElementById('e-name').focus();
+  }
+
+  function closeEditModal() {
+    editModalOverlay.classList.remove('open');
+    editingId = null;
+  }
+
+  editCancelBtn.addEventListener('click', closeEditModal);
+  editModalOverlay.addEventListener('click', e => { if (e.target === editModalOverlay) closeEditModal(); });
+
+  function clearEditErrors() {
+    ['name', 'role', 'email', 'dept'].forEach(f => {
+      document.getElementById(`err-e-${f}`).textContent = '';
+      document.getElementById(`e-${f}`).classList.remove('invalid');
+    });
+  }
+
+  function setEditError(field, msg) {
+    document.getElementById(`err-e-${field}`).textContent = msg;
+    document.getElementById(`e-${field}`).classList.add('invalid');
+  }
+
+  editForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearEditErrors();
+
+    const payload = {
+      name:       document.getElementById('e-name').value.trim(),
+      role:       document.getElementById('e-role').value.trim(),
+      email:      document.getElementById('e-email').value.trim(),
+      department: document.getElementById('e-dept').value.trim(),
+    };
+
+    let valid = true;
+    if (!payload.name)       { setEditError('name',  'Name is required.');        valid = false; }
+    if (!payload.role)       { setEditError('role',  'Role is required.');        valid = false; }
+    if (!payload.email)      { setEditError('email', 'Email is required.');       valid = false; }
+    if (!payload.department) { setEditError('dept',  'Department is required.');  valid = false; }
+    if (!valid) return;
+
+    editSubmitBtn.disabled    = true;
+    editSubmitBtn.textContent = 'Saving…';
+
+    try {
+      const res = await fetch(`${API}/team/${editingId}`, {
+        method:  'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+
+      if (res.status === 409) {
+        setEditError('email', 'That email is already in use.');
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      closeEditModal();
+      await loadMembers();
+      showToast(`${payload.name} updated.`);
+    } catch {
+      showToast('Failed to save changes.', true);
+    } finally {
+      editSubmitBtn.disabled    = false;
+      editSubmitBtn.textContent = 'Save Changes';
+    }
+  });
+
+  // ── Delete ──────────────────────────────────────────────────────────────────
+  async function deleteMember(id, name) {
+    if (!confirm(`Delete ${name}? This cannot be undone.`)) return;
+
+    try {
+      const res = await fetch(`${API}/team/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      // If the deleted item was the last one on a non-first page, step back
+      if (state.offset > 0 && state.total - 1 <= state.offset) {
+        state.offset = Math.max(0, state.offset - LIMIT);
+      }
+      await loadMembers();
+      showToast(`${name} removed.`);
+    } catch {
+      showToast('Failed to delete member.', true);
+    }
+  }
+
+  // ── Toast ───────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg, isError = false) {
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.className   = 'toast show' + (isError ? ' error' : '');
+    toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 3000);
+  }
+
+  // ── Boot ────────────────────────────────────────────────────────────────────
+  loadMembers();
+</script>
+</body>
+</html>
