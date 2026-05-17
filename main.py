@@ -1,5 +1,7 @@
 # main.py — FastAPI application with full CRUD endpoints for TeamMember.
 
+import os
+
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -16,9 +18,14 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Team Members API")
 
+# ALLOWED_ORIGINS="https://example.com,https://www.example.com" in production.
+# Falls back to wildcard when the variable is absent (local dev).
+_raw_origins = os.environ.get("ALLOWED_ORIGINS", "")
+allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()] or ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
